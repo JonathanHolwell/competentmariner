@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competent Mariner — AI-Powered Maritime Competency Assessment</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0B1D33;
+            --navy-mid: #142D4C;
+            --navy-light: #1E3F5F;
+            --ocean: #1B6B93;
+            --teal: #2EC4B6;
+            --gold: #D4A843;
+            --sand: #F5F0E8;
+            --white: #FFFFFF;
+            --text-light: rgba(255,255,255,0.85);
+            --text-muted: rgba(255,255,255,0.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: var(--white);
+            background: var(--navy);
+            overflow-x: hidden;
+        }
+
+        /* === ANIMATED OCEAN BACKGROUND === */
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(27,107,147,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(46,196,182,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(212,168,67,0.05) 0%, transparent 40%),
+                linear-gradient(180deg, var(--navy) 0%, #0a1628 100%);
+        }
+
+        .wave-line {
+            position: fixed;
+            width: 200%;
+            height: 1px;
+            left: -50%;
+            opacity: 0.06;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            animation: waveDrift 12s ease-in-out infinite;
+        }
+        .wave-line:nth-child(2) { top: 30%; animation-delay: -3s; animation-duration: 15s; }
+        .wave-line:nth-child(3) { top: 55%; animation-delay: -7s; animation-duration: 18s; }
+        .wave-line:nth-child(4) { top: 75%; animation-delay: -5s; animation-duration: 14s; }
+
+        @keyframes waveDrift {
+            0%, 100% { transform: translateX(-5%) rotate(0.3deg); }
+            50% { transform: translateX(5%) rotate(-0.3deg); }
+        }
+
+        /* === NAVIGATION === */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            background: rgba(11,29,51,0.7);
+            border-bottom: 1px solid rgba(46,196,182,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            position: relative;
+        }
+
+        .logo-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.35rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text span {
+            color: var(--teal);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--teal);
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--teal), var(--ocean));
+            color: var(--white) !important;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500 !important;
+            transition: transform 0.3s, box-shadow 0.3s !important;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(46,196,182,0.3);
+        }
+
+        /* === HERO === */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 3rem 4rem;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-left {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(46,196,182,0.1);
+            border: 1px solid rgba(46,196,182,0.25);
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            color: var(--teal);
+            font-weight: 500;
+            margin-bottom: 2rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.8rem;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        h1 .highlight {
+            color: var(--teal);
+            position: relative;
+        }
+
+        .hero-desc {
+            font-size: 1.15rem;
+            color: var(--text-light);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+            max-width: 500px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal), var(--ocean));
+            color: var(--white);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(46,196,182,0.3);
+        }
+
+        .btn-secondary {
+            color: var(--text-light);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 1rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        /* Hero Right — Compass/Instrument Visual */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .compass-ring {
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 1px solid rgba(46,196,182,0.2);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: slowRotate 60s linear infinite;
+        }
+
+        .compass-ring::before {
+            content: '';
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(212,168,67,0.15);
+        }
+
+        .compass-ring::after {
+            content: '';
+            position: absolute;
+            inset: 50px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.08);
+        }
+
+        @keyframes slowRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .compass-center {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--navy-light) 0%, var(--navy) 100%);
+            border: 2px solid rgba(46,196,182,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: slowRotate 60s linear infinite reverse;
+            box-shadow: 0 0 60px rgba(46,196,182,0.1);
+        }
+
+        .compass-center svg {
+            width: 60px;
+            height: 60px;
+            opacity: 0.9;
+        }
+
+        .compass-point {
+            position: absolute;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+        }
+
+        .cp-n { top: -8px; left: 50%; transform: translateX(-50%); }
+        .cp-e { right: -8px; top: 50%; transform: translateY(-50%); }
+        .cp-s { bottom: -8px; left: 50%; transform: translateX(-50%); }
+        .cp-w { left: -8px; top: 50%; transform: translateY(-50%); }
+
+        /* Floating stat cards */
+        .float-card {
+            position: absolute;
+            background: rgba(11,29,51,0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(46,196,182,0.15);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            z-index: 2;
+        }
+
+        .float-card .fc-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: var(--teal);
+        }
+
+        .float-card .fc-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+            letter-spacing: 0.03em;
+        }
+
+        .fc-1 { top: 10%; right: -10%; animation: floatA 6s ease-in-out infinite; }
+        .fc-2 { bottom: 10%; left: -5%; animation: floatA 6s ease-in-out infinite 2s; }
+        .fc-3 { bottom: 30%; right: -15%; animation: floatA 6s ease-in-out infinite 4s; }
+
+        @keyframes floatA {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* === SECTIONS === */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 3rem;
+        }
+
+        .section-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--teal);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.6rem;
+            letter-spacing: -0.02em;
+            font-weight: 400;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--text-light);
+            line-height: 1.7;
+            max-width: 600px;
+            font-weight: 300;
+            margin-bottom: 3rem;
+        }
+
+        /* === WHAT WE DO === */
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .cap-card {
+            background: rgba(20,45,76,0.4);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .cap-card:hover {
+            border-color: rgba(46,196,182,0.2);
+            transform: translateY(-4px);
+            background: rgba(20,45,76,0.6);
+        }
+
+        .cap-card:hover::before {
+            opacity: 1;
+        }
+
+        .cap-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: rgba(46,196,182,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .cap-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--teal);
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .cap-card h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+        }
+
+        .cap-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* === FRAMEWORK SECTION === */
+        .framework-visual {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .fw-pillar {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            background: rgba(20,45,76,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .fw-pillar:hover {
+            border-color: rgba(212,168,67,0.3);
+            background: rgba(20,45,76,0.5);
+        }
+
+        .fw-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.2rem;
+            color: var(--gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .fw-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        .fw-title {
+            font-size: 0.95rem;
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        /* === WHO IT'S FOR === */
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .audience-card {
+            display: flex;
+            gap: 1.25rem;
+            padding: 1.75rem;
+            background: rgba(20,45,76,0.3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .audience-card:hover {
+            border-color: rgba(46,196,182,0.15);
+        }
+
+        .audience-icon {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 10px;
+            background: rgba(212,168,67,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .audience-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--gold);
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        .audience-card h3 {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 0.4rem;
+        }
+
+        .audience-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-weight: 300;
+        }
+
+        /* === CTA SECTION === */
+        .cta-section {
+            text-align: center;
+            padding: 8rem 3rem;
+        }
+
+        .cta-section h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section .section-desc {
+            margin: 0 auto 2.5rem;
+            text-align: center;
+        }
+
+        .cta-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* === FOOTER === */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding: 3rem;
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--teal);
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 900px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .hero { padding: 6rem 1.5rem 3rem; }
+            .hero-content { grid-template-columns: 1fr; gap: 3rem; }
+            h1 { font-size: 2.6rem; }
+            h2 { font-size: 2rem; }
+            .hero-visual { display: none; }
+            section { padding: 4rem 1.5rem; }
+            .capabilities-grid { grid-template-columns: 1fr; }
+            .framework-visual { grid-template-columns: repeat(2, 1fr); }
+            .audience-grid { grid-template-columns: 1fr; }
+            .cta-section h2 { font-size: 2.2rem; }
+            .footer-inner { flex-direction: column; gap: 1rem; text-align: center; }
+            .hero-actions { flex-direction: column; }
+        }
+
+        /* Divider */
+        .section-divider {
+            width: 60px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.4;
+            margin: 6rem auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="ocean-bg">
+        <div class="wave-line" style="top:20%"></div>
+        <div class="wave-line"></div>
+        <div class="wave-line"></div>
+        <div class="wave-line"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="18" stroke="#2EC4B6" stroke-width="1.5"/>
+                    <path d="M20 4 L20 36 M4 20 L36 20" stroke="#D4A843" stroke-width="0.8" opacity="0.5"/>
+                    <path d="M20 8 L23 20 L20 32 L17 20 Z" fill="#2EC4B6" opacity="0.8"/>
+                    <circle cx="20" cy="20" r="3" fill="#D4A843"/>
+                </svg>
+            </div>
+            <div class="logo-text">Competent<span>Mariner</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="#what-we-do">What We Do</a>
+            <a href="#framework">Framework</a>
+            <a href="#who">Who It's For</a>
+            <a href="#contact" class="nav-cta">Get In Touch</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <div class="hero-badge">AI-Powered Assessment</div>
+                <h1>Proving competency.<br><span class="highlight">Not just compliance.</span></h1>
+                <p class="hero-desc">
+                    We build intelligent assessment systems for maritime bridge simulator training — mapping real performance against real competency standards, powered by AI.
+                </p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn-primary">
+                        Request a Demo
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </a>
+                    <a href="#what-we-do" class="btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="compass-ring">
+                    <span class="compass-point cp-n">N</span>
+                    <span class="compass-point cp-e">E</span>
+                    <span class="compass-point cp-s">S</span>
+                    <span class="compass-point cp-w">W</span>
+                    <div class="compass-center">
+                        <svg viewBox="0 0 60 60" fill="none">
+                            <path d="M30 5L35 30L30 55L25 30Z" fill="#2EC4B6" opacity="0.6"/>
+                            <path d="M5 30L30 25L55 30L30 35Z" fill="#D4A843" opacity="0.4"/>
+                            <circle cx="30" cy="30" r="5" fill="#D4A843" opacity="0.8"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="float-card fc-1">
+                    <div class="fc-number">191</div>
+                    <div class="fc-label">Competency Elements</div>
+                </div>
+                <div class="float-card fc-2">
+                    <div class="fc-number">260+</div>
+                    <div class="fc-label">Assessment Events</div>
+                </div>
+                <div class="float-card fc-3">
+                    <div class="fc-number">STCW</div>
+                    <div class="fc-label">Standards Aligned</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What We Do -->
+    <section id="what-we-do">
+        <div class="section-inner reveal">
+            <div class="section-label">What We Do</div>
+            <h2>Smarter maritime assessment</h2>
+            <p class="section-desc">
+                Our platform uses AI to generate realistic training scenarios and evaluate officer competencies against a comprehensive maritime framework — replacing guesswork with evidence.
+            </p>
+            <div class="capabilities-grid">
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <h3>AI Scenario Generation</h3>
+                    <p>Dynamically generate realistic bridge simulator scenarios tailored to specific competency targets and difficulty levels.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    </div>
+                    <h3>Competency Mapping</h3>
+                    <p>Every assessment measure maps to specific elements within our 191-element Function-Unit-Element framework with weighted scoring.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8"/></svg>
+                    </div>
+                    <h3>Gap Analysis Reports</h3>
+                    <p>Professional performance reports identifying competency strengths and gaps, giving clear direction for targeted development.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <h3>Real-Time Assessment</h3>
+                    <p>Evaluate officer performance during live simulator exercises with immediate, structured feedback against competency standards.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z M4 22v-7"/></svg>
+                    </div>
+                    <h3>STCW Aligned</h3>
+                    <p>Built from the ground up around international maritime competency standards, ensuring regulatory alignment at every level.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon">
+                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    </div>
+                    <h3>Extensible Platform</h3>
+                    <p>Designed to scale beyond maritime — our competency framework architecture adapts to rail, hospitality, and other regulated industries.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Framework -->
+    <section id="framework">
+        <div class="section-inner reveal">
+            <div class="section-label">The Framework</div>
+            <h2>191 elements. Four pillars. One standard.</h2>
+            <p class="section-desc">
+                Our Function-Unit-Element (FUE) framework provides the most granular competency mapping available for maritime bridge operations.
+            </p>
+            <div class="framework-visual">
+                <div class="fw-pillar">
+                    <div class="fw-number">01</div>
+                    <div class="fw-label">Function</div>
+                    <div class="fw-title">Navigation &<br>Shiphandling</div>
+                </div>
+                <div class="fw-pillar">
+                    <div class="fw-number">02</div>
+                    <div class="fw-label">Function</div>
+                    <div class="fw-title">Safety, Emergency<br>& Security</div>
+                </div>
+                <div class="fw-pillar">
+                    <div class="fw-number">03</div>
+                    <div class="fw-label">Function</div>
+                    <div class="fw-title">Cargo & Tanker<br>Operations</div>
+                </div>
+                <div class="fw-pillar">
+                    <div class="fw-number">04</div>
+                    <div class="fw-label">Function</div>
+                    <div class="fw-title">Non-Technical<br>Skills</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Who It's For -->
+    <section id="who">
+        <div class="section-inner reveal">
+            <div class="section-label">Who It's For</div>
+            <h2>Built for those who train</h2>
+            <p class="section-desc">
+                Whether you operate simulators or oversee fleet competency, our platform gives you the tools to prove — not just claim — competence.
+            </p>
+            <div class="audience-grid">
+                <div class="audience-card">
+                    <div class="audience-icon">
+                        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                    </div>
+                    <div>
+                        <h3>Maritime Training Centres</h3>
+                        <p>Deliver simulator-based assessments with structured, evidence-based competency evaluation.</p>
+                    </div>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-icon">
+                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 3a4 4 0 100 8 4 4 0 000-8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75"/></svg>
+                    </div>
+                    <div>
+                        <h3>Shipping Companies</h3>
+                        <p>Maintain fleet-wide competency records with auditable, standards-aligned assessment data.</p>
+                    </div>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div>
+                        <h3>Maritime Authorities</h3>
+                        <p>Ensure national competency standards are met through a transparent, AI-supported assessment framework.</p>
+                    </div>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-icon">
+                        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div>
+                        <h3>Simulator Manufacturers</h3>
+                        <p>Integrate competency assessment directly into your simulator products as a value-added capability.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- CTA -->
+    <section id="contact" class="cta-section">
+        <div class="section-inner reveal">
+            <div class="section-label">Get Started</div>
+            <h2>Ready to raise the standard?</h2>
+            <p class="section-desc">
+                Let's talk about how Competent Mariner can transform your approach to maritime competency assessment.
+            </p>
+            <div class="cta-actions">
+                <a href="mailto:info@competentmariner.com" class="btn-primary">
+                    Contact Us
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-left">
+                &copy; 2026 Competent Mariner. All rights reserved.
+            </div>
+            <div class="footer-links">
+                <a href="mailto:info@competentmariner.com">info@competentmariner.com</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(el => observer.observe(el));
+
+        // Nav scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.style.padding = '1rem 3rem';
+                nav.style.background = 'rgba(11,29,51,0.92)';
+            } else {
+                nav.style.padding = '1.5rem 3rem';
+                nav.style.background = 'rgba(11,29,51,0.7)';
+            }
+        });
+    </script>
+</body>
+</html>
